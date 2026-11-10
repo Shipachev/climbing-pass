@@ -4,7 +4,7 @@ PWA для абонементов, посещений скалодрома и т
 
 ## Запуск
 
-Нужны Node.js >=22.12 и MySQL 8. Установить зависимости `npm ci`, подготовить `.env` по `.env.example`, настроить Google OAuth и allowlist согласно [руководству эксплуатации](docs/refactoring/operations.md).
+Нужны Node.js >=22.12 и MySQL 8. Установить зависимости `npm ci`, подготовить `.env` по `.env.example`, настроить Google OAuth и allowlist согласно [руководству эксплуатации](CONTEXT.md#эксплуатация).
 
 ```sh
 npm run migrate
@@ -26,16 +26,10 @@ npm test
 
 ## Документация
 
-- [Инструкция пользователя](docs/user-guide.md)
-- [Техническое руководство](docs/implementation.md)
-- [Архитектура и решения](docs/refactoring/architecture.md)
-- [Настройка, выпуск, резервирование и откат](docs/refactoring/operations.md)
-- [Карта экранов и адаптация дизайн-системы](docs/refactoring/screens.md)
-- [Результаты приёмки](docs/refactoring/acceptance.md)
-- [ТЗ рефакторинга](docs/refactoring-specification.md)
+- [Как пользоваться приложением](CONTEXT.md#работа-с-приложением)
+- [Устройство и эксплуатация](CONTEXT.md)
+- [Состояние и следующий шаг](STATE.md)
+- [Принятые решения](DECISIONS.md)
+- [История изменений и приёмка](HISTORY.md)
 
-## Статус
-
-Рефакторинг и ввод в эксплуатацию завершены 03.11.2026. Приложение доступно по адресу [climb-pass.app.shipachev.com](https://climb-pass.app.shipachev.com/).
-
-Подтверждены Google-вход, перенос истории и её отображение на втором устройстве, резервирование и изолированное восстановление, ручной откат и возврат. Изменения в `master` проходят проверки GitHub Actions и автоматически публикуются. Порядок обслуживания — в [руководстве эксплуатации](docs/refactoring/operations.md), результаты проверок — в [приёмке](docs/refactoring/acceptance.md).
+Приложение размещено по адресу [climb-pass.app.shipachev.com](https://climb-pass.app.shipachev.com/).
