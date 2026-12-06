@@ -14,8 +14,6 @@ export function addPass(s, start, end, total) {
   return p;
 }
 export function addVisit(s, passId) {
-  if (s.visits.some((v) => v.workout?.status === 'active'))
-    throw Error('Сначала завершите текущую тренировку');
   const p = s.passes.find((p) => p.id === passId);
   if (!p || p.status !== 'active' || finished(s, p) || p.start > today())
     throw Error('Абонемент недоступен для посещения');

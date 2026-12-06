@@ -2,7 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { pool, transaction } from './db.js';
 import { digest } from './service.js';
-import { migrate } from '../js/domain/model.js';
+import { emptyState } from '../js/data/graph.js';
 const random = () => randomBytes(32).toString('base64url');
 const jwks = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
 export const cookieValue = (req, name) =>
@@ -104,7 +104,7 @@ export async function callback(req, res, url) {
       await db.execute('INSERT INTO users(id,email,state,revisions) VALUES (?,?,?,?)', [
         id,
         email,
-        JSON.stringify(migrate([])),
+        JSON.stringify(emptyState()),
         '{}',
       ]);
       await db.execute('INSERT INTO oauth_identities(provider,subject,user_id) VALUES (?,?,?)', [

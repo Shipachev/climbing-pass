@@ -1,9 +1,10 @@
+import { migrate } from './support/legacy.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { migrate, clone, today } from '../js/store.js';
+import { clone, today } from '../js/store.js';
 import { addPass, addVisit, deleteVisit } from '../js/passes.js';
-import { start, mark, finish } from '../js/workouts.js';
-import { draft, publish } from '../js/programs.js';
+import { start, mark, finish } from './support/workouts.js';
+import { draft, publish } from './support/programs.js';
 import {
   flatten,
   inflate,
@@ -309,15 +310,10 @@ test('контрольные legacy/v2 фикстуры сохраняют ду�
   assert.equal(v2.visits[0].workout.marks['step-old'].note, 'Историческая заметка');
   assert.deepEqual(inflate(flatten(v2)), v2);
 });
-test('новое посещение запрещено до завершения текущей тренировки на клиенте и сервере', () => {
+test('прежнее незавершённое занятие не блокирует регистрацию посещения', () => {
   const state = base();
-  assert.throws(() => addVisit(state, state.passes[0].id), /Сначала завершите/);
-  const forged = clone(state);
-  forged.visits.push({ id: 'new-visit-blocked', passId: state.passes[0].id, date: today() });
-  assert.throws(
-    () => validateTransition(state, forged, operation(state, forged)),
-    /Сначала завершите/,
-  );
-  finish(state, state.visits[0].id);
-  assert.doesNotThrow(() => addVisit(state, state.passes[0].id));
+  const next = clone(state);
+  addVisit(next, state.passes[0].id);
+  assert.doesNotThrow(() => validateTransition(state, next, operation(state, next)));
+  assert.equal(next.visits.length, state.visits.length + 1);
 });

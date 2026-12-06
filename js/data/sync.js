@@ -25,6 +25,7 @@ export class Sync {
     this.user = user;
     this.onChange = onChange;
     this.status = 'Сохранено на устройстве';
+    this.authenticated = false;
     this.attempt = 0;
     this.poll = setInterval(() => {
       if (!document.hidden) this.run();
@@ -61,6 +62,7 @@ export class Sync {
           err.status = 401;
           throw err;
         }
+        this.authenticated = true;
         this.csrf = session.csrf;
         let record = await this.repository.read();
         if (record.conflicts.length) {
@@ -112,6 +114,7 @@ export class Sync {
         this.error = null;
       });
     } catch (err) {
+      if ([401, 403].includes(err.status)) this.authenticated = false;
       this.status =
         err.status === 401 || err.status === 403 ? 'Нужно войти' : 'Ошибка синхронизации';
       this.error = err.message;

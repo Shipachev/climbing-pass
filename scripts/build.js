@@ -1,4 +1,4 @@
-import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, rm, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 const revision =
@@ -6,6 +6,7 @@ const revision =
   execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 if (!/^[a-f0-9]{40}$/.test(revision)) throw Error('Expected a full Git SHA for the release');
 const version = revision.slice(0, 7);
+await rm('dist', { recursive: true, force: true });
 await mkdir('dist', { recursive: true });
 const entries = [
   'index.html',

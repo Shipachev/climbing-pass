@@ -1,5 +1,4 @@
-import { seeds } from '../seeds.js';
-import { stageTypes, upgradeStageTypes } from '../stages.js';
+import { stageTypes } from '../stages.js';
 export const KEY = 'climb_pass_v2';
 export const clone = (x) => structuredClone(x);
 export { uid, now, today } from './runtime.js';
@@ -123,15 +122,17 @@ export function validate(s) {
     if (v.workout) {
       const w = v.workout;
       workoutIds.push(w.id);
-      const ver = s.versions.find((x) => x.id === w.versionId);
-      assert(
-        ver &&
-          ver.programId === w.programId &&
-          w.versionNumber === ver.number &&
-          JSON.stringify(w.content) === JSON.stringify(ver.content),
-        'Неверная связь или снимок тренировки',
-      );
-      validateContent(w.content);
+      if (w.programId !== undefined) {
+        const ver = s.versions.find((x) => x.id === w.versionId);
+        assert(
+          ver &&
+            ver.programId === w.programId &&
+            w.versionNumber === ver.number &&
+            JSON.stringify(w.content) === JSON.stringify(ver.content),
+          'Неверная связь или снимок тренировки',
+        );
+        validateContent(w.content);
+      }
       assert(
         ['active', 'completed'].includes(w.status) &&
           timestamp(w.startedAt) &&
@@ -140,7 +141,9 @@ export function validate(s) {
             : w.completedAt === null),
         'Неверное состояние тренировки',
       );
-      const ids = w.content.sections.flatMap((s) => s.steps.map((t) => t.id));
+      const ids = w.content?.sections.flatMap((s) => s.steps.map((t) => t.id)) || [];
+      if (w.programId === undefined)
+        assert(!w.content && !w.versionId && !w.versionNumber, 'Неверная тренировка');
       assert(
         w.marks &&
           typeof w.marks === 'object' &&
@@ -187,11 +190,5 @@ export function migrate(legacy) {
       s.visits.push({ id: `legacy-${p.id}-visit-${i}`, passId: pass.id, date: d }),
     );
   }
-  seeds.forEach((c, i) => {
-    const id = `program-${i + 1}`,
-      vid = `${id}-v1`;
-    s.programs.push({ id, archived: false, currentVersionId: vid });
-    s.versions.push({ id: vid, programId: id, number: 1, savedAt: now(), content: clone(c) });
-  });
   return validate(s);
 }

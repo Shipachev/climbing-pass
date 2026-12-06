@@ -15,6 +15,7 @@ export function addStageTypes(content) {
 export function upgradeStageTypes(state) {
   for (const version of state.versions) addStageTypes(version.content);
   for (const draft of state.drafts) addStageTypes(draft.content);
-  for (const visit of state.visits) if (visit.workout) addStageTypes(visit.workout.content);
+  for (const visit of state.visits)
+    if (visit.workout?.content) addStageTypes(visit.workout.content);
   return state;
 }

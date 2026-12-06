@@ -1,11 +1,12 @@
+import { migrate } from '../support/legacy.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { pool } from '../../server/db.js';
 import { push, pull } from '../../server/service.js';
 import { session, csrf } from '../../server/auth.js';
-import { migrate, clone, today } from '../../js/store.js';
+import { clone, today } from '../../js/store.js';
 import { addPass, addVisit } from '../../js/passes.js';
-import { start, mark } from '../../js/workouts.js';
+import { start, mark } from '../support/workouts.js';
 import { changes, guardsFor } from '../../js/data/graph.js';
 import { account, cleanup, assertTestDatabase } from './helpers.js';
 assertTestDatabase();
@@ -115,6 +116,33 @@ test('серверный перенос legacy: preview, применение и
     const repeat = await run(process.execPath, [...args, '--apply'], { env: process.env });
     assert.match(repeat.stdout, /already imported/);
     assert.equal((await pull(user.id)).cursor, imported.cursor);
+  } finally {
+    await cleanup(user);
+  }
+});
+
+test('MySQL: тренировка без программы синхронизирует начало, завершение и возобновление', async () => {
+  const { emptyState } = await import('../../js/data/graph.js');
+  const { start, finish } = await import('../../js/workouts.js');
+  const state = emptyState();
+  const pass = addPass(state, today(), '2099-12-31', 8);
+  const visit = addVisit(state, pass.id);
+  const user = await account(state);
+  try {
+    let snapshot = await pull(user.id);
+    for (const change of [
+      (s) => start(s, visit.id),
+      (s) => finish(s, visit.id),
+      (s) => finish(s, visit.id, true),
+    ]) {
+      const next = clone(snapshot.state);
+      change(next);
+      await push(user.id, op(snapshot.state, next, snapshot.revisions));
+      snapshot = await pull(user.id);
+      assert.deepEqual(snapshot.state, next);
+      assert.equal(snapshot.state.visits.length, 1);
+      assert.deepEqual(snapshot.state.programs, []);
+    }
   } finally {
     await cleanup(user);
   }

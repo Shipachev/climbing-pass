@@ -221,8 +221,6 @@ export function validateTransition(before, after, operation) {
   for (const visit of after.visits) {
     const old = before.visits.find((v) => v.id === visit.id);
     if (!old) {
-      if (before.visits.some((v) => v.workout?.status === 'active'))
-        throw Error('Сначала завершите текущую тренировку');
       const pass = before.passes.find((p) => p.id === visit.passId);
       if (
         !pass ||
@@ -235,7 +233,7 @@ export function validateTransition(before, after, operation) {
         throw Error('Проход недоступен');
     } else if (old.date !== visit.date || old.passId !== visit.passId)
       throw Error('Дата и абонемент посещения неизменяемы');
-    if (!old?.workout && visit.workout) {
+    if (!old?.workout && visit.workout?.programId !== undefined) {
       const program = before.programs.find((p) => p.id === visit.workout.programId);
       if (!program || program.archived || program.currentVersionId !== visit.workout.versionId)
         throw Error('Недопустимая версия для нового занятия');
@@ -247,7 +245,7 @@ export function validateTransition(before, after, operation) {
       const marksChanged = !equal(old.workout.marks, visit.workout.marks);
       if (marksChanged && (old.workout.status !== 'active' || visit.workout.status !== 'active'))
         throw Error('Сначала возобновите занятие');
-      for (const section of visit.workout.content.sections)
+      for (const section of visit.workout.content?.sections || [])
         for (const step of section.steps) {
           if (
             step.type !== 'training' &&

@@ -57,7 +57,7 @@ export async function openLocal(userId, onBlocked = () => {}) {
 export function enqueue(record, next, options = {}) {
   validate(next);
   if (record.conflicts.length)
-    throw Error('Сначала разрешите конфликт или сохраните аварийную копию');
+    throw Error('Конфликт синхронизации. Неотправленные изменения сохранены на устройстве');
   const patch = changes(record.state, next, record.localRevisions);
   if (!patch.length) return record;
   const operation = {

@@ -1,9 +1,17 @@
+import { migrate } from './support/legacy.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { migrate, validate, clone, write, load, KEY, today } from '../js/store.js';
+import { validate, clone, write, load, KEY, today } from '../js/store.js';
 import { addPass, addVisit, deleteVisit, active, visitsFor, newestVisits } from '../js/passes.js';
-import { start, mark, finish, progress, previousWorkout, lastCompletedAt } from '../js/workouts.js';
-import { draft, publish, latest } from '../js/programs.js';
+import {
+  start,
+  mark,
+  finish,
+  progress,
+  previousWorkout,
+  lastCompletedAt,
+} from './support/workouts.js';
+import { draft, publish, latest } from './support/programs.js';
 import { encode, decode } from '../js/backup.js';
 const legacy = [
   {

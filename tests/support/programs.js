@@ -1,4 +1,4 @@
-import { uid, now, clone, validateContent } from './domain/model.js';
+import { uid, now, clone, validateContent } from '../../js/domain/model.js';
 export const latest = (s, id) =>
   s.versions.find((v) => v.id === s.programs.find((p) => p.id === id)?.currentVersionId);
 export function draft(s, id) {

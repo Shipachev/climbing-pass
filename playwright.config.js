@@ -10,7 +10,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'node server/index.js',
-    url: 'http://localhost:4173/health',
+    url: 'http://localhost:4173/',
     reuseExistingServer: process.env.PLAYWRIGHT_REUSE_SERVER === '1',
   },
   reporter: 'list',
