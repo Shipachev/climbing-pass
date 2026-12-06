@@ -180,7 +180,7 @@ Workflow [.github/workflows/deploy.yml](.github/workflows/deploy.yml) запус
 | Тип | Имя | Назначение |
 | --- | --- | --- |
 | Repository secret | `CLIMBPASS_DEPLOY_KEY` | Отдельный приватный ключ Actions → VPS |
-| Repository variable | `CLIMBPASS_SSH_KNOWN_HOSTS` | Проверенный Ed25519 host key VPS |
+| Repository secret | `CLIMBPASS_SSH_KNOWN_HOSTS` | Проверенный Ed25519 host key VPS |
 | Repository variable | `CLIMBPASS_SERVER_DEPLOY_ENABLED` | `true` включает публикацию |
 | Environment | `production` | Окружение задания deploy |
 

@@ -59,7 +59,7 @@ jobs:
         env:
           CLIMBPASS_DEPLOY_KEY: ${{ secrets.CLIMBPASS_DEPLOY_KEY }}
           DEPLOY_SHA: ${{ github.sha }}
-          SSH_KNOWN_HOSTS: ${{ vars.CLIMBPASS_SSH_KNOWN_HOSTS }}
+          SSH_KNOWN_HOSTS: ${{ secrets.CLIMBPASS_SSH_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
           [[ "$DEPLOY_SHA" =~ ^[a-f0-9]{40}$ ]]
